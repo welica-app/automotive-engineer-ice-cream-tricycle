@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moments</title><style>:root{--ink:#22313a;--line:#c9d3d8;--ok:#1f6b3a;--no:#9a3412;--blue:#1d5f7a}*{box-sizing:border-box}body{margin:0;font:17px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#f7f5ef}main{max-width:860px;margin:auto;padding:22px 16px 50px}h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;margin:26px 0 6px}label{display:block;font-weight:600;margin:14px 0 4px}input,select{font:inherit;width:100%;max-width:440px;padding:9px;border:1px solid #8b9aa2;border-radius:6px;background:#fff}button{font:inherit;font-weight:600;margin-top:18px;padding:10px 20px;border:0;border-radius:6px;background:var(--blue);color:#fff;cursor:pointer}.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:16px}.bar{height:16px;background:var(--blue);border-radius:3px;margin:3px 0 12px}ul{padding-left:20px}svg{display:block;width:100%;max-width:430px;margin:auto}.small{font-size:15px}</style></head><body><main>
+<h1>Five moments of one ride</h1><p><span class="ok" id="ready"></span> Type your two turning efforts in newton metres (Nm). The page checks only these two numbers. It does not check your drawing.</p>
+<label for="a">Standing at the market: turning effort in Nm</label><input id="a" inputmode="decimal" autocomplete="off"><p id="ra" aria-live="polite"></p>
+<label for="m">The moment that you chose</label><select id="m"></select>
+<label for="b">Its turning effort in Nm</label><input id="b" inputmode="decimal" autocomplete="off"><p id="rb" aria-live="polite"></p>
+<button id="go">Check</button><div id="all" aria-live="polite"></div></main><script>
+const N=['Standing at the market','Smooth ride down the hill','The deepest hole in the road','Foot of the hill: braking onto the kerb','Hard braking on a flat road'],F=[[1,0],[1,.1],[2.2,0],[1.9,.5],[1,.6]],$=i=>document.getElementById(i);
+const T=F.map(f=>f[0]*300*.2+f[1]*300*.3);
+$('m').innerHTML='<option value="">Choose one</option>'+N.map((n,i)=>i?`<option value="${i}">${n}</option>`:'').join('');
+function num(s){s=s.trim().replace(/\s*nm$/i,'').replace(/\s/g,'');if(/^\d{1,3}(,\d{3})+$/.test(s))s=s.replace(/,/g,'');s=s.replace(',','.');return s!==''&&isFinite(s)?+s:null}
+function say(v,t,f){if(v===null)return[0,'Type a number, such as 12.5.'];const near=x=>Math.abs(v-x)<=.03*x+1e-9;
+ if(near(t))return[1,'This agrees.'];
+ if(near(t*1000))return[0,'Look again. Is your distance in metres?'];
+ if(near(t*2))return[0,'Look again. How many brackets share the freezer?'];
+ if(near(t/10)||near(t/20))return[0,'Look again. Is your force in newtons, and not in kilograms?'];
+ return[0,'Look again. Go through the example with the shelf hook, line by line.']}
+function put(id,r){$(id).textContent=r[1];$(id).className=r[0]?'ok':'no'}
+$('go').onclick=()=>{const a=say(num($('a').value),T[0]);put('ra',a);const i=$('m').value,b=i===''?[0,'Choose a moment first.']:say(num($('b').value),T[+i]);put('rb',b);
+ if(!(a[0]&&b[0])){$('all').innerHTML='';return}const o=T.map((t,k)=>k).sort((x,y)=>T[y]-T[x]);
+ $('all').innerHTML='<div class="card"><h2 style="margin-top:0">All five moments</h2><p>Turning effort at the inner corner of one bracket, in Nm. The hardest moment stands on top.</p>'+o.map(k=>`<div>${N[k]}: <b>${Math.round(T[k])} Nm</b>${k==+i?' (your choice)':''}</div><div class="bar" style="width:${T[k]/T[o[0]]*100}%"></div>`).join('')+'<p>Write down the moment on top, and how it compares with your choice. You need it again in part 2.</p></div>'};
+$('ready').textContent='Ready.';
+</script></body></html>
